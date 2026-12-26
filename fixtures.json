@@ -1,0 +1,37 @@
+[
+  {
+    "name": "stale-review",
+    "events": [
+      {"id":"a1","action":"open","revision":1,"reviewer":"reviewer-a"},
+      {"id":"a2","action":"revise","revision":2,"reviewer":"reviewer-b"},
+      {"id":"a3","action":"decide","revision":1,"reviewer":"reviewer-a","decision":"approved"},
+      {"id":"a4","action":"handoff","revision":2},
+      {"id":"a5","action":"decide","revision":2,"reviewer":"reviewer-b","decision":"approved"},
+      {"id":"a6","action":"handoff","revision":2}
+    ],
+    "expected":["opened","revised","stale_revision","approval_required","approved","handoff_recorded"]
+  },
+  {
+    "name": "duplicate-and-collision",
+    "events": [
+      {"id":"b1","action":"open","revision":1,"reviewer":"reviewer-a"},
+      {"id":"b2","action":"decide","revision":1,"reviewer":"reviewer-a","decision":"approved"},
+      {"id":"b2","action":"decide","revision":1,"reviewer":"reviewer-a","decision":"approved"},
+      {"id":"b2","action":"decide","revision":1,"reviewer":"reviewer-a","decision":"rejected"},
+      {"id":"b3","action":"handoff","revision":1},
+      {"id":"b4","action":"handoff","revision":1}
+    ],
+    "expected":["opened","approved","duplicate_event","event_id_collision","handoff_recorded","closed"]
+  },
+  {
+    "name": "reviewer-and-rejection",
+    "events": [
+      {"id":"c1","action":"open","revision":1,"reviewer":"reviewer-a"},
+      {"id":"c2","action":"decide","revision":1,"reviewer":"reviewer-b","decision":"approved"},
+      {"id":"c3","action":"decide","revision":1,"reviewer":"reviewer-a","decision":"rejected"},
+      {"id":"c4","action":"handoff","revision":1},
+      {"id":"c5","action":"decide","revision":1,"reviewer":"reviewer-a","decision":"approved"}
+    ],
+    "expected":["opened","wrong_reviewer","rejected","approval_required","already_decided"]
+  }
+]
